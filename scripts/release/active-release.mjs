@@ -1597,6 +1597,12 @@ function canaryEligibility({fixed, releasedVersion, manifests}) {
       releasedVersion,
     };
   const [declaredVersion] = versions;
+  // No stable release exists yet (no vX.Y.Z tag): the declaration cannot
+  // be below a newest stable that does not exist, so it is eligible and
+  // publishes. Without this, compareVersions against null fails closed
+  // with a bogus "below newest stable vnull" error.
+  if (releasedVersion === null)
+    return {errors: [], publish: true, declaredVersion, releasedVersion};
   const order = compareVersions(declaredVersion, releasedVersion);
   if (order === null || order < 0)
     return {
